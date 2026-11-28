@@ -1,0 +1,21 @@
+{
+  "name": "@plumbline/mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Plumbline: lets AI agents create escrowed agreements, submit deliveries and resolve disputes on Solana.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "plumbline-mcp": "./src/server.ts"
+  },
+  "scripts": {
+    "start": "node src/server.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@solana/web3.js": "^1.98.4",
+    "zod": "^3.25.76"
+  }
+}

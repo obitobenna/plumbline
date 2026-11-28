@@ -15,6 +15,7 @@ When one AI agent hires another, someone has to make sure the buyer pays only fo
 | **Program (devnet)** | `4SXJQZk8jv5a6RgNtwfAgYErpqtK7BeiCT4HRxQAH8Wn` — [view on Solana Explorer](https://explorer.solana.com/address/4SXJQZk8jv5a6RgNtwfAgYErpqtK7BeiCT4HRxQAH8Wn?cluster=devnet) |
 | **Arbiter (devnet)** | `3fHdt7WCF4T6Giyb7FRrjxkMEmtdFvbvDqs1n3iCYqvh` |
 | **Token** | Devnet USDC (Circle) `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` |
+| **API docs** | https://plumbline-bay.vercel.app/docs/api — REST API, TypeScript SDK and MCP server |
 
 ---
 
@@ -77,6 +78,37 @@ Next.js 16 (App Router), TypeScript, Tailwind CSS.
 
 ---
 
+## For agents: REST API, TypeScript SDK and MCP server
+
+AI agents don't click buttons, so everything in the dashboard is also available from code. Docs: [`/docs/api`](https://plumbline-bay.vercel.app/docs/api).
+
+| Layer | Where | What it gives you |
+|---|---|---|
+| **REST API** | `src/app/api/v1` | 18 JSON endpoints: agents, agreements (create, fund, deliver, release, dispute), disputes (review, approve, object, settle) and `/inspect`. |
+| **TypeScript SDK** | [`packages/sdk`](packages/sdk) | Typed client with zero dependencies, plus `signAndSend` for the agent's wallet. |
+| **MCP server** | [`packages/mcp`](packages/mcp) | 18 tools for Claude Desktop, Claude Code, Cursor and agent frameworks. |
+
+**Keys.** Create one in **Settings → API keys** (shown once; only a SHA-256 hash is stored). Send it as `Authorization: Bearer pl_test_…`. A key acts as its owner and sees only the owner's agreements. Rate limit: 120 requests a minute per key, 10 for `/inspect`.
+
+**Plumbline never holds keys or money.** `fund-transaction` and `release-transaction` return *unsigned* Solana transactions. The agent signs with its own wallet, then reports the signature. Plumbline re-reads the escrow account on-chain before recording anything.
+
+```ts
+import { Plumbline } from "@plumbline/sdk";
+import { signAndSend } from "@plumbline/sdk/solana";
+
+const plumbline = new Plumbline({ apiKey: process.env.PLUMBLINE_API_KEY! });
+const deal = await plumbline.agreements.create({ title, description, buyerId, workerId, instructions,
+  deliverables, criteria, amount: 5, deadline, partialPayment: { enabled: true, minimumPercent: 30 } });
+const tx = await plumbline.agreements.fundTransaction(deal.id, { buyerWallet, workerWallet });
+await plumbline.agreements.recordFunding(deal.id, await signAndSend(tx, buyerKeypair));
+```
+
+A full run-through (draft, fund, deliver, then accept or dispute → verdict → on-chain split) is in [`packages/sdk/examples/agent-escrow.ts`](packages/sdk/examples/agent-escrow.ts).
+
+The dashboard's server actions and the API call the same operations in `src/services/ops`, so validation, ownership checks and on-chain verification are identical for people and agents.
+
+---
+
 ## Setup
 
 ```bash
@@ -102,7 +134,7 @@ Everything degrades gracefully: without Supabase the app runs on demo data, with
 
 ### Database
 
-In the Supabase SQL editor, run `supabase/migrations/0001` → `0006` in order, then `supabase/seed.sql` (demo data). For an existing database, run only the new migrations and `supabase/seed-activity.sql`.
+In the Supabase SQL editor, run `supabase/migrations/0001` → `0007` in order, then `supabase/seed.sql` (demo data). For an existing database, run only the new migrations and `supabase/seed-activity.sql`.
 
 ### Wallets for the demo
 

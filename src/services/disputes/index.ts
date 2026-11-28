@@ -57,6 +57,16 @@ export async function getDisputeSummary(): Promise<DisputeSummary> {
   };
 }
 
+/** Uncached list for the public API, which must never serve stale state. */
+export async function listDisputesFresh(): Promise<Dispute[]> {
+  if (!isSupabaseConfigured()) return listDisputes();
+  const rows = assertOk(
+    await getSupabase().from("disputes").select(DISPUTE_SELECT).order("updated_at", { ascending: false }),
+    "list disputes",
+  ) as DisputeRow[];
+  return rows.map(toDispute);
+}
+
 /** Uncached read used by actions that must see the latest state. */
 export async function getDisputeFresh(id: string): Promise<Dispute | undefined> {
   if (!isSupabaseConfigured()) return getDispute(id);

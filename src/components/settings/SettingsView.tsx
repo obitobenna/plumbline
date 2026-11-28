@@ -1,6 +1,7 @@
 "use client";
 
-import { Bell, Check, CircleDashed, Info, Network, Palette, UserCog, Wallet } from "lucide-react";
+import { Bell, Check, CircleDashed, Info, KeyRound, Network, Palette, UserCog, Wallet } from "lucide-react";
+import { ApiKeysCard } from "./ApiKeysCard";
 import { useEffect, useState } from "react";
 import { useWorkspace } from "@/components/shell/WorkspaceProvider";
 import { ThemePicker } from "@/components/theme/Theme";
@@ -58,6 +59,7 @@ const SECTIONS = [
   { id: "appearance", label: "Appearance", icon: Palette },
   { id: "wallet", label: "Wallet", icon: Wallet },
   { id: "network", label: "Network", icon: Network },
+  { id: "api", label: "API keys", icon: KeyRound },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "about", label: "Application", icon: Info },
 ];
@@ -280,6 +282,8 @@ export function SettingsView({ services }: { services: { firecrawl: boolean; ele
             </ul>
           </div>
         </Card>
+
+        <ApiKeysCard />
 
         <Card id="notifications" className="scroll-mt-20">
           <CardHeader title="Notification preferences" description="Choose which events notify you." icon={<Bell />} />

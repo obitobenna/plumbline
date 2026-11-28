@@ -135,6 +135,16 @@ export async function deleteDraftAgreement(id: string, ownerId: string | null): 
 
 /* ───────────────────────────── Escrow & delivery ───────────────────────────── */
 
+/** Uncached list for the public API, which must never serve stale state. */
+export async function listAgreementsFresh(): Promise<Agreement[]> {
+  if (!isSupabaseConfigured()) return listAgreements();
+  const rows = assertOk(
+    await getSupabase().from("agreements").select(AGREEMENT_SELECT).order("created_at", { ascending: false }),
+    "list agreements",
+  ) as AgreementRow[];
+  return rows.map(toAgreement);
+}
+
 /** Uncached read used by actions that must see the latest state. */
 export async function getAgreementFresh(id: string): Promise<Agreement | undefined> {
   if (!isSupabaseConfigured()) return getAgreement(id);

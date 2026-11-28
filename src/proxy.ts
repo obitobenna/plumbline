@@ -9,7 +9,7 @@ import { clerkEnabled } from "@/lib/auth-config";
  *
  * Without Clerk keys the gate is off and every route is open.
  */
-const isPublicRoute = createRouteMatcher(["/", "/sign-in(.*)", "/sign-up(.*)", "/demo(.*)"]);
+const isPublicRoute = createRouteMatcher(["/", "/sign-in(.*)", "/sign-up(.*)", "/demo(.*)", "/docs(.*)", "/api/v1(.*)"]);
 
 export default clerkEnabled
   ? clerkMiddleware(

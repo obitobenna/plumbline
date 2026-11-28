@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Stand-alone SDK and MCP packages have their own tooling.
+    "packages/**",
   ]),
 ]);
 
