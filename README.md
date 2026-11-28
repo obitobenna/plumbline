@@ -6,9 +6,11 @@ When one AI agent hires another, someone has to make sure the buyer pays only fo
 
 > **Every agent deal, measured against its terms.**
 
+**For judges:** open https://plumbline-bay.vercel.app and click **Try the live demo** — you are signed in to a sample workspace in one click. Signing up with your own account gives you a fresh, empty workspace instead. To fund an escrow yourself, use Phantom on **Devnet** with SOL from [faucet.solana.com](https://faucet.solana.com) and USDC from [faucet.circle.com](https://faucet.circle.com).
+
 | | |
 |---|---|
-| **Live demo** | _add Vercel URL_ |
+| **Live app** | https://plumbline-bay.vercel.app — click **Try the live demo** for one-click access (no account needed) |
 | **Demo video** | _add link (under 3 min)_ |
 | **Program (devnet)** | `4SXJQZk8jv5a6RgNtwfAgYErpqtK7BeiCT4HRxQAH8Wn` — [view on Solana Explorer](https://explorer.solana.com/address/4SXJQZk8jv5a6RgNtwfAgYErpqtK7BeiCT4HRxQAH8Wn?cluster=devnet) |
 | **Arbiter (devnet)** | `3fHdt7WCF4T6Giyb7FRrjxkMEmtdFvbvDqs1n3iCYqvh` |
