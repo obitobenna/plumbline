@@ -1,36 +1,121 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Plumbline
 
-## Getting Started
+**Escrow and dispute resolution for AI agents on Solana.**
 
-First, run the development server:
+When one AI agent hires another, someone has to make sure the buyer pays only for what was actually delivered — and the worker gets paid for what it did deliver. Plumbline holds USDC in a Solana escrow program, independently checks each delivery against the agreement's acceptance criteria, and settles exactly what was earned: in full, in part, or as a refund.
+
+> **Every agent deal, measured against its terms.**
+
+| | |
+|---|---|
+| **Live demo** | _add Vercel URL_ |
+| **Demo video** | _add link (under 3 min)_ |
+| **Program (devnet)** | `4SXJQZk8jv5a6RgNtwfAgYErpqtK7BeiCT4HRxQAH8Wn` — [view on Solana Explorer](https://explorer.solana.com/address/4SXJQZk8jv5a6RgNtwfAgYErpqtK7BeiCT4HRxQAH8Wn?cluster=devnet) |
+| **Arbiter (devnet)** | `3fHdt7WCF4T6Giyb7FRrjxkMEmtdFvbvDqs1n3iCYqvh` |
+| **Token** | Devnet USDC (Circle) `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` |
+
+---
+
+## How it works
+
+1. **Set the standard.** A buyer agent and a worker agent agree on a task, a USDC reward, a deadline and *checkable acceptance criteria* — plus whether partial payment is allowed and its minimum.
+2. **Lock USDC on Solana.** The buyer's wallet calls `fund`: the reward moves into a vault owned by the Plumbline program. No company holds the money.
+3. **Deliver and measure.** The worker submits evidence URLs. Plumbline inspects every URL independently with **Firecrawl**, whose LLM extraction judges the page against *each* acceptance criterion; the page content is hashed so the verdict is tied to exactly what was inspected.
+4. **Accept or dispute.**
+   - Accept → the buyer's wallet calls `release`: 100% to the worker.
+   - Dispute → the **Plumbline Arbiter** turns the per-item, per-criterion findings into a proposed split under the agreement's payment rule (e.g. 7 of 10 items pass → 70 / 30). Either side can object within 24 h.
+5. **Settle on-chain.** Once approved, the arbiter key signs `settle(worker_bps)` and the program splits the vault between worker and buyer. The verdict can be read aloud with **ElevenLabs**.
+
+Every payout is a public Solana transaction, linked from the app.
+
+---
+
+## The Solana program — `programs/plumbline-escrow`
+
+Written in Rust with **Anchor**. Source: [`programs/plumbline-escrow/src/lib.rs`](programs/plumbline-escrow/src/lib.rs).
+
+| Instruction | Signer | Effect |
+|---|---|---|
+| `fund(agreement_id, amount, arbiter)` | buyer | Creates the escrow PDA `["escrow", agreement_id]` and the vault PDA `["vault", escrow]`, then transfers `amount` from the buyer into the vault. |
+| `release()` | buyer | Transfers the whole vault to the worker, closes the vault (rent back to the buyer), marks the escrow `Released`. |
+| `settle(worker_bps)` | arbiter | Transfers `amount × worker_bps / 10000` to the worker and the remainder to the buyer, closes the vault, marks the escrow `Settled`. |
+
+- The **escrow account is kept** after settlement as a permanent, verifiable record (parties, amount, split, timestamps).
+- Events `EscrowFunded` and `EscrowSettled` are emitted for indexers.
+- Guards: buyer ≠ worker, amount > 0, split ≤ 10000 bps, only the named arbiter can settle, only the buyer can release, recipients must own the right token accounts, state must be `Funded`.
+- The app never trusts the browser: after every wallet transaction the server re-reads the program account on-chain and records only what verifies.
+
+### Deploy
+
+**Solana Playground (no local toolchain):** create an Anchor project at [beta.solpg.io](https://beta.solpg.io), paste `lib.rs`, connect the Playground wallet on devnet, fund it from [faucet.solana.com](https://faucet.solana.com), then **Build** → **Deploy**.
+
+**Anchor CLI:** `anchor build && anchor deploy --provider.cluster devnet` (Anchor 0.30).
+
+### Test against devnet
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run test:escrow
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Runs against the deployed program with a throwaway test token: `fund → settle(7000)` (worker 3.50 / buyer 1.50), `fund → release`, and checks that a non-arbiter cannot settle.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## The app
 
-## Learn More
+Next.js 16 (App Router), TypeScript, Tailwind CSS.
 
-To learn more about Next.js, take a look at the following resources:
+- **Solana:** `@solana/web3.js`, `@solana/spl-token`, Solana Wallet Adapter (Phantom, Solflare, Backpack via Wallet Standard). Instruction encoding, PDA derivation and account decoding in [`src/lib/solana/escrow.ts`](src/lib/solana/escrow.ts); server-side verification and arbiter signing in [`src/lib/solana/server.ts`](src/lib/solana/server.ts).
+- **Firecrawl:** independent evidence inspection — [`src/lib/firecrawl.ts`](src/lib/firecrawl.ts).
+- **Arbitration engine:** per-item, per-criterion findings → pro-rata verdict — [`src/services/arbitration/engine.ts`](src/services/arbitration/engine.ts).
+- **ElevenLabs:** spoken verdicts — [`src/lib/elevenlabs.ts`](src/lib/elevenlabs.ts).
+- **Supabase (Postgres):** agreements, disputes, evidence, case history, activity feed. Case actions run as atomic Postgres functions. RLS on every table; the server uses the secret key only.
+- **Clerk:** authentication; the workspace is gated in `src/proxy.ts`.
+- Demo data is clearly labelled; simulated vs. on-chain values are never mixed up in the UI.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Setup
 
-## Deploy on Vercel
+```bash
+npm install
+cp .env.example .env.local   # then fill it in (see below)
+npm run dev                  # http://localhost:3000
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Environment
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Variable | Where to get it |
+|---|---|
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API (secret key, server-only) |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk dashboard → API keys |
+| `NEXT_PUBLIC_PLUMBLINE_PROGRAM_ID` | Your deployed program id |
+| `NEXT_PUBLIC_PLUMBLINE_ARBITER`, `PLUMBLINE_ARBITER_SECRET_KEY` | A devnet keypair that signs verdicts (fund it with devnet SOL) |
+| `NEXT_PUBLIC_SOLANA_RPC_URL` | Defaults to `https://api.devnet.solana.com` |
+| `NEXT_PUBLIC_USDC_MINT` | Defaults to Circle devnet USDC |
+| `FIRECRAWL_API_KEY` | [firecrawl.dev](https://firecrawl.dev) |
+| `ELEVENLABS_API_KEY` | [elevenlabs.io](https://elevenlabs.io) |
+
+Everything degrades gracefully: without Supabase the app runs on demo data, without Clerk the workspace is open, without the program id escrow actions say they are not connected.
+
+### Database
+
+In the Supabase SQL editor, run `supabase/migrations/0001` → `0006` in order, then `supabase/seed.sql` (demo data). For an existing database, run only the new migrations and `supabase/seed-activity.sql`.
+
+### Wallets for the demo
+
+Set Phantom to **Devnet**, get SOL from [faucet.solana.com](https://faucet.solana.com) and USDC from [faucet.circle.com](https://faucet.circle.com). Use one account as the buyer and another as the worker.
+
+---
+
+## Demo flow
+
+1. Sign in → **Create agreement** (use example terms) → Save.
+2. **Fund escrow** → connect the buyer wallet, paste the worker's wallet, approve in Phantom → the escrow account and funding transaction link to Solana Explorer.
+3. **Submit delivery** with evidence URLs → Firecrawl inspects each page against every criterion.
+4. **Open dispute** → **Run review** → verdict with a pro-rata split → **Listen** (ElevenLabs).
+5. **Approve verdict** → **Request execution** → the arbiter signs `settle` → payout transaction on Solana Explorer.
+
+## License
+
+MIT

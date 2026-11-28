@@ -1,26 +1,314 @@
 @import "tailwindcss";
 
+/* ──────────────────────────────────────────────────────────────
+   Plumbline design tokens
+   One source of truth for colour, type, radius and elevation.
+   Components consume these through Tailwind utilities
+   (bg-canvas, text-ink-2, border-line …) — never raw hex values.
+
+   Themes: dark is the default. `html[data-theme="light"]` swaps
+   every token. The attribute is set before first paint by the
+   inline script in app/layout.tsx (see lib/theme.ts).
+   ────────────────────────────────────────────────────────────── */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  /* Surfaces — four steps of elevation */
+  --canvas: #080b12;
+  --base: #0d121c;
+  --raised: #121a27;
+  --overlay: #172131;
+  --hover: #1b2638;
+
+  /* Ink */
+  --ink: #f5f7fa;
+  --ink-2: #98a4b5;
+  --ink-3: #687487;
+  --ink-4: #4a5466;
+
+  /* Tint — the colour of subtle overlays (hover fills, hairline rings) */
+  --tint: #ffffff;
+  --scrim: rgb(4 6 11 / 0.7);
+
+  /* Lines */
+  --line: rgb(255 255 255 / 0.07);
+  --line-2: rgb(255 255 255 / 0.11);
+  --line-3: rgb(255 255 255 / 0.18);
+
+  /* Accent — action & focus */
+  --accent: #8b5cf6;
+  --accent-hi: #a584f9;
+  --accent-lo: #6d3fe0;
+  --accent-ink: #c4b2fc;
+
+  /* Signal — intelligence, arbitration, data */
+  --signal: #22d3ee;
+  --signal-ink: #7fe6f6;
+
+  /* Data series (validated for CVD separation on --base) */
+  --series-1: #8b5cf6;
+  --series-2: #0ea5c6;
+
+  /* Status */
+  --success: #22c58b;
+  --warning: #f4b860;
+  --danger: #f06b78;
+  --info: #6ea8fe;
+
+  /* Brand mark: party A, party B, the agreement */
+  --mark-a: #9670f8;
+  --mark-b: #22d3ee;
+  --mark-core: #f5f7fa;
+
+  /* Elevation */
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.08), 0 12px 32px -8px rgb(0 0 0 / 0.7),
+    0 4px 12px -4px rgb(0 0 0 / 0.5);
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --canvas: #f5f6f8;
+  --base: #ffffff;
+  --raised: #ffffff;
+  --overlay: #ffffff;
+  --hover: #eef1f5;
+
+  --ink: #0b1220;
+  --ink-2: #475467;
+  --ink-3: #667085;
+  --ink-4: #98a2b3;
+
+  --tint: #0f172a;
+  --scrim: rgb(15 23 42 / 0.32);
+
+  --line: rgb(15 23 42 / 0.08);
+  --line-2: rgb(15 23 42 / 0.12);
+  --line-3: rgb(15 23 42 / 0.2);
+
+  --accent: #7c4df0;
+  --accent-hi: #6a3bdb;
+  --accent-lo: #5b2fc7;
+  --accent-ink: #6233d6;
+
+  --signal: #0891b2;
+  --signal-ink: #0e7490;
+
+  --series-1: #7c4df0;
+  --series-2: #0891b2;
+
+  --success: #0e8a5f;
+  --warning: #b26b00;
+  --danger: #d1364a;
+  --info: #2563d9;
+
+  --mark-a: #7c4df0;
+  --mark-b: #0aa5c8;
+  --mark-core: #0b1220;
+
+  --shadow-card: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+  --shadow-pop: 0 0 0 1px rgb(15 23 42 / 0.08), 0 16px 36px -10px rgb(16 24 40 / 0.18),
+    0 4px 10px -4px rgb(16 24 40 / 0.08);
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(16 24 40 / 0.18);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-base: var(--base);
+  --color-raised: var(--raised);
+  --color-overlay: var(--overlay);
+  --color-hover: var(--hover);
+
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+
+  --color-tint: var(--tint);
+  --color-scrim: var(--scrim);
+
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-line-3: var(--line-3);
+
+  --color-accent: var(--accent);
+  --color-accent-hi: var(--accent-hi);
+  --color-accent-lo: var(--accent-lo);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+  --shadow-button: var(--shadow-button);
+  --shadow-focus: 0 0 0 1px var(--canvas), 0 0 0 3px color-mix(in oklab, var(--accent) 55%, transparent);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  /* Radius — used consistently */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    background: var(--canvas);
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Smooth theme switch for surfaces and text only — never layout */
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, fill 200ms ease,
+      stroke 200ms ease !important;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 35%, transparent);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+    border-radius: var(--radius-sm);
+  }
+
+  /* Thin, quiet scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--tint) 14%, transparent) transparent;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.7);
+    cursor: pointer;
+  }
+  :root[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator,
+  :root[data-theme="light"] input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: none;
+    opacity: 0.6;
+  }
+}
+
+@layer utilities {
+  /* Financial figures, IDs and timestamps */
+  .num {
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-feature-settings: "tnum", "zero";
+  }
+
+  /* Eyebrow / overline label */
+  .eyebrow {
+    font-size: var(--text-2xs);
+    line-height: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+
+  /* Hairline ledger grid used behind hero areas */
+  .ledger-grid {
+    --grid-line: color-mix(in oklab, var(--tint) 4%, transparent);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .skeleton {
+    --sk-a: color-mix(in oklab, var(--tint) 4%, transparent);
+    --sk-b: color-mix(in oklab, var(--tint) 8%, transparent);
+    background: linear-gradient(90deg, var(--sk-a) 25%, var(--sk-b) 50%, var(--sk-a) 75%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  /* Diagonal hatch: marks simulated / not-yet-real values */
+  .hatch {
+    background-image: repeating-linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--warning) 14%, transparent) 0 4px,
+      transparent 4px 8px
+    );
+  }
+
+  /* Agent identity tile — hue comes from the agent record via --h */
+  .agent-tile {
+    background: linear-gradient(140deg, hsl(var(--h) 70% 55% / 0.22), hsl(var(--h) 70% 40% / 0.1));
+    color: hsl(var(--h) 85% 80%);
+    box-shadow: inset 0 0 0 1px hsl(var(--h) 70% 65% / 0.28);
+  }
+  :root[data-theme="light"] .agent-tile {
+    background: linear-gradient(140deg, hsl(var(--h) 80% 92%), hsl(var(--h) 70% 96%));
+    color: hsl(var(--h) 65% 34%);
+    box-shadow: inset 0 0 0 1px hsl(var(--h) 60% 45% / 0.22);
+  }
+}
+
+/* Gentle float for the auth illustration (disabled under reduced motion below) */
+@keyframes auth-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

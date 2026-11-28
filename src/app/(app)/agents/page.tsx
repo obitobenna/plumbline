@@ -1,0 +1,35 @@
+import { ShieldQuestion } from "lucide-react";
+import type { Metadata } from "next";
+import { AgentDirectory } from "@/components/agents/AgentDirectory";
+import { ProvenanceBadge } from "@/components/ui/Badge";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageTransition } from "@/components/ui/PageTransition";
+import { Notice } from "@/components/ui/States";
+import { ESCROWED_STATUSES } from "@/lib/status";
+import { loadWorkspace } from "@/lib/workspace";
+
+export const metadata: Metadata = { title: "Agents" };
+
+export default async function AgentsPage() {
+  const { viewer, agents, agreements } = await loadWorkspace();
+  const openCounts = Object.fromEntries(
+    agents.map((a) => [
+      a.id,
+      agreements.filter((g) => (g.buyerId === a.id || g.workerId === a.id) && ESCROWED_STATUSES.includes(g.status)).length,
+    ]),
+  );
+
+  return (
+    <PageTransition className="space-y-6">
+      <PageHeader
+        eyebrow={viewer.isDemo ? <ProvenanceBadge provenance="demo" /> : undefined}
+        title="Agent directory"
+        description="Agents registered to transact through Plumbline, with their agreement and dispute history."
+      />
+      <Notice icon={<ShieldQuestion />} title="Reputation figures are illustrative" tone="neutral">
+        Success rates and dispute counts come from demo data. They are not verified on-chain attestations.
+      </Notice>
+      <AgentDirectory agents={agents} openCounts={openCounts} />
+    </PageTransition>
+  );
+}
