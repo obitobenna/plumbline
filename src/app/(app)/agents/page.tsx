@@ -1,5 +1,7 @@
 import { ShieldQuestion } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/ui/States";
 import { AgentDirectory } from "@/components/agents/AgentDirectory";
 import { ProvenanceBadge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -10,7 +12,7 @@ import { loadWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Agents" };
 
-export default async function AgentsPage() {
+async function AgentsContent() {
   const { viewer, agents, agreements } = await loadWorkspace();
   const openCounts = Object.fromEntries(
     agents.map((a) => [
@@ -31,5 +33,14 @@ export default async function AgentsPage() {
       </Notice>
       <AgentDirectory agents={agents} openCounts={openCounts} />
     </PageTransition>
+  );
+}
+
+/** Per-viewer data streams behind a skeleton so navigation stays instant. */
+export default function AgentsPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <AgentsContent />
+    </Suspense>
   );
 }

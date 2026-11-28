@@ -1,5 +1,7 @@
 import { ArrowRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/ui/States";
 import Link from "next/link";
 import { AgreementTable } from "@/components/agreements/AgreementTable";
 import { WelcomeTitle } from "@/components/auth/Auth";
@@ -23,7 +25,7 @@ import { FreshStart } from "@/components/dashboard/FreshStart";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default async function DashboardPage() {
+async function DashboardContent() {
   const [{ viewer, agents, agreements, disputes }, allActivity] = await Promise.all([loadWorkspace(), listActivity(60)]);
   const summary = summarizePortfolio(agreements);
   const activity = visibleActivity(allActivity, agreements, disputes, viewer).slice(0, 8);
@@ -110,5 +112,14 @@ export default async function DashboardPage() {
         </div>
       </div>
     </PageTransition>
+  );
+}
+
+/** Per-viewer data streams behind a skeleton so navigation stays instant. */
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <DashboardContent />
+    </Suspense>
   );
 }

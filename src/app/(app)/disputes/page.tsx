@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/ui/States";
 import { DisputeProcess } from "@/components/disputes/DisputeProcess";
 import { DisputeTable, type DisputeRow } from "@/components/disputes/DisputeTable";
 import { ProvenanceBadge } from "@/components/ui/Badge";
@@ -11,7 +13,7 @@ import { loadWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Disputes" };
 
-export default async function DisputesPage() {
+async function DisputesContent() {
   const { viewer, disputes, agreements } = await loadWorkspace();
   const summary = summarizeDisputes(disputes);
 
@@ -44,5 +46,14 @@ export default async function DisputesPage() {
       <DisputeTable rows={rows} />
       <DisputeProcess />
     </PageTransition>
+  );
+}
+
+/** Per-viewer data streams behind a skeleton so navigation stays instant. */
+export default function DisputesPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <DisputesContent />
+    </Suspense>
   );
 }

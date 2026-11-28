@@ -1,5 +1,7 @@
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/ui/States";
 import { AgreementsWorkspace } from "@/components/agreements/AgreementsWorkspace";
 import { ProvenanceBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
@@ -12,7 +14,7 @@ import { loadWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Agreements" };
 
-export default async function AgreementsPage() {
+async function AgreementsContent() {
   const { viewer, agreements } = await loadWorkspace();
   const summary = summarizePortfolio(agreements);
 
@@ -36,5 +38,14 @@ export default async function AgreementsPage() {
       </section>
       <AgreementsWorkspace agreements={agreements} />
     </PageTransition>
+  );
+}
+
+/** Per-viewer data streams behind a skeleton so navigation stays instant. */
+export default function AgreementsPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <AgreementsContent />
+    </Suspense>
   );
 }
