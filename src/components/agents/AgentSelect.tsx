@@ -7,6 +7,7 @@ import { inputCls } from "@/components/ui/Form";
 import { cn } from "@/lib/cn";
 import { formatPercent } from "@/lib/format";
 import type { Agent } from "@/types/domain";
+import { useWorkspace } from "@/components/shell/WorkspaceProvider";
 import { AgentAvatar } from "./AgentAvatar";
 
 /** Agent picker with identity, operator and demo reputation context. */
@@ -27,6 +28,7 @@ export function AgentSelect({
   invalid?: boolean;
   placeholder?: string;
 }) {
+  const { isDemo } = useWorkspace();
   const { open, setOpen, rootRef } = usePopover();
   const listId = useId();
   const selected = agents.find((a) => a.id === value);
@@ -79,7 +81,7 @@ export function AgentSelect({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] text-ink">{a.name}</span>
                 <span className="block truncate text-xs text-ink-3">
-                  {disabled ? "Already the other party" : `${a.operator} · ${formatPercent(a.stats.successRate)} success (demo)`}
+                  {disabled ? "Already the other party" : `${a.operator} · ${formatPercent(a.stats.successRate)} success${isDemo ? " (demo)" : ""}`}
                 </span>
               </span>
               {active && <Check className="size-4 text-accent-ink" aria-hidden />}

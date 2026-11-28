@@ -43,7 +43,7 @@ const ACTIVITY_ICON: Record<ActivityKind, typeof Scale> = {
 };
 
 /** Pending actions + activity feed, tabbed to keep the dashboard calm. */
-export function ActionCenter({ actions, activity }: { actions: PendingAction[]; activity: ActivityItem[] }) {
+export function ActionCenter({ actions, activity, demo = false }: { actions: PendingAction[]; activity: ActivityItem[]; demo?: boolean }) {
   const [tab, setTab] = useState<"actions" | "activity">("actions");
 
   return (
@@ -107,7 +107,7 @@ export function ActionCenter({ actions, activity }: { actions: PendingAction[]; 
       )}
       <div className="flex items-center justify-between border-t border-line px-5 py-2.5">
         <span className="text-[11px] text-ink-3">Times shown in UTC</span>
-        <ProvenanceBadge provenance="demo" />
+        {demo && <ProvenanceBadge provenance="demo" />}
       </div>
     </Card>
   );

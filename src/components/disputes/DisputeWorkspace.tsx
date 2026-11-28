@@ -79,6 +79,7 @@ function Position({
   dispute: Dispute;
 }) {
   const agent = useAgent(agentId);
+  const { isDemo } = useWorkspace();
   const p = PARTY[party];
   const evidenceCount = dispute.evidence.filter((e) => e.submittedBy === party).length;
 
@@ -93,7 +94,7 @@ function Position({
             {agent.name}
           </Link>
           <p className="truncate text-xs text-ink-3">
-            {agent.operator} · {formatPercent(agent.stats.successRate)} success (demo)
+            {agent.operator} · {formatPercent(agent.stats.successRate)} success{isDemo ? " (demo)" : ""}
           </p>
         </div>
       </div>

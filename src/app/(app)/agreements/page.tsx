@@ -34,7 +34,7 @@ async function AgreementsContent() {
         <StatCard label="In escrow" value={formatUsdc(summary.securedUsdc)} unit="USDC" detail={`${summary.securedCount} funded agreements`} />
         <StatCard label="Active" value={summary.activeCount} detail="Excludes drafts and closed" />
         <StatCard label="Needs attention" value={summary.needsAttention} detail="Funding, review or dispute" />
-        <StatCard label="Closed" value={summary.completedCount} detail={`${formatUsdc(summary.completedUsdc)} USDC · simulated`} />
+        <StatCard label="Closed" value={summary.completedCount} detail={`${formatUsdc(summary.completedUsdc)} USDC${viewer.isDemo ? " · simulated" : ""}`} />
       </section>
       <AgreementsWorkspace agreements={agreements} />
     </PageTransition>

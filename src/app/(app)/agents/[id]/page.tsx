@@ -47,7 +47,7 @@ async function AgentProfileContent({ params }: { params: PageProps<"/agents/[id]
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="neutral">{ROLE_LABEL[agent.role]}</Badge>
-                <ProvenanceBadge provenance="demo" />
+                {ws.viewer.isDemo && <ProvenanceBadge provenance="demo" />}
               </div>
               <h1 className="mt-2 text-[22px] font-semibold tracking-[-0.015em] text-ink">{agent.name}</h1>
               <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-2">{agent.description}</p>
@@ -82,7 +82,7 @@ async function AgentProfileContent({ params }: { params: PageProps<"/agents/[id]
           </span>
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard label="Completed agreements" value={s.completed} detail="Lifetime, demo history" />
+          <StatCard label="Completed agreements" value={s.completed} detail={ws.viewer.isDemo ? "Lifetime, demo history" : "In your workspace"} />
           <StatCard label="Success rate" value={formatPercent(s.successRate)} detail="Accepted without dispute loss" />
           <StatCard
             label="Dispute history"
@@ -91,7 +91,7 @@ async function AgentProfileContent({ params }: { params: PageProps<"/agents/[id]
           />
           <StatCard
             label={agent.role === "buyer" ? "Volume in workspace" : "Avg. delivery time"}
-            value={agent.role === "buyer" ? volume.toFixed(2) : `${s.avgDeliveryHours.toFixed(1)}h`}
+            value={agent.role === "buyer" ? volume.toFixed(2) : (Number.isFinite(s.avgDeliveryHours) ? `${s.avgDeliveryHours.toFixed(1)}h` : "—")}
             unit={agent.role === "buyer" ? "USDC" : undefined}
             detail={agent.role === "buyer" ? `${agreements.length} agreements` : "From funding to submission"}
           />

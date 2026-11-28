@@ -40,7 +40,7 @@ async function DisputesContent() {
         <StatCard label="Open disputes" value={summary.open} detail="Not yet settled" />
         <StatCard label="Under AI review" value={summary.inReview} detail="Being evaluated now" />
         <StatCard label="Awaiting evidence" value={summary.awaitingEvidence} detail="Evidence window open" />
-        <StatCard label="Resolved" value={summary.resolved} detail="Settled · simulated" />
+        <StatCard label="Resolved" value={summary.resolved} detail={viewer.isDemo ? "Settled · simulated" : "Settled from escrow"} />
       </section>
 
       <DisputeTable rows={rows} />

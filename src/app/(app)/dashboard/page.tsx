@@ -67,7 +67,7 @@ async function DashboardContent() {
           label="USDC secured"
           value={formatUsdc(summary.securedUsdc)}
           unit="USDC"
-          detail={`Locked in ${summary.securedCount} demo escrows`}
+          detail={`Locked in ${summary.securedCount} ${viewer.isDemo ? "demo " : ""}escrow${summary.securedCount === 1 ? "" : "s"}`}
         />
         <StatCard
           label="Active agreements"
@@ -82,13 +82,13 @@ async function DashboardContent() {
         <StatCard
           label="Completed settlements"
           value={summary.completedCount}
-          detail={`${formatUsdc(summary.completedUsdc)} USDC · simulated`}
+          detail={`${formatUsdc(summary.completedUsdc)} USDC${viewer.isDemo ? " · simulated" : ""}`}
         />
       </section>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         {viewer.isDemo ? <ActivityChart data={activitySeries} /> : <FreshStart hasAgreements={agreements.length > 0} />}
-        <ActionCenter actions={pendingActions} activity={activity} />
+        <ActionCenter actions={pendingActions} activity={activity} demo={viewer.isDemo} />
       </div>
 
       <Card>
@@ -108,7 +108,7 @@ async function DashboardContent() {
         <DisputeActivity disputes={disputes} agreements={agreements} />
         <AgentActivity agents={agents} agreements={agreements} />
         <div className="lg:col-span-2 xl:col-span-1">
-          <RecentSettlements agreements={agreements} />
+          <RecentSettlements agreements={agreements} demo={viewer.isDemo} />
         </div>
       </div>
     </PageTransition>

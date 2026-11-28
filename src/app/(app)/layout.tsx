@@ -20,7 +20,7 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
 }
 
 async function WorkspaceShell({ children }: { children: ReactNode }) {
-  const { agents, agreements, disputes } = await loadWorkspace();
+  const { viewer, agents, agreements, disputes } = await loadWorkspace();
   const portfolio = summarizePortfolio(agreements);
   const disputeSummary = summarizeDisputes(disputes);
 
@@ -54,6 +54,7 @@ async function WorkspaceShell({ children }: { children: ReactNode }) {
     <AppShell
       agents={agents}
       dataSource={getDataSource()}
+      isDemo={viewer.isDemo}
       searchEntries={searchEntries}
       counts={{ attention: portfolio.needsAttention, disputes: disputeSummary.open }}
     >

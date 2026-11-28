@@ -102,7 +102,7 @@ export function AgentActivity({ agents, agreements }: { agents: Agent[]; agreeme
   );
 }
 
-export function RecentSettlements({ agreements }: { agreements: Agreement[] }) {
+export function RecentSettlements({ agreements, demo = false }: { agreements: Agreement[]; demo?: boolean }) {
   const rows = agreements
     .filter((a) => a.status === "settled" || a.status === "refunded")
     .sort((a, b) => b.deadline.localeCompare(a.deadline))
@@ -112,8 +112,8 @@ export function RecentSettlements({ agreements }: { agreements: Agreement[] }) {
     <Card>
       <CardHeader
         title="Recent settlements"
-        description="No on-chain signatures in demo mode"
-        action={<ProvenanceBadge provenance="simulated" />}
+        description={demo ? "No on-chain signatures in demo mode" : "Released or refunded from escrow"}
+        action={demo ? <ProvenanceBadge provenance="simulated" /> : undefined}
       />
       <ul className="divide-y divide-line border-t border-line">
         {rows.map((a) => {

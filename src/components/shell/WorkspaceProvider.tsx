@@ -22,6 +22,8 @@ export type DataSource = "supabase" | "demo";
 
 interface WorkspaceState {
   dataSource: DataSource;
+  /** True only for the shared demo workspace (sample data visible). */
+  isDemo: boolean;
   agents: Record<string, Agent>;
   agentList: Agent[];
   drafts: Agreement[];
@@ -48,10 +50,12 @@ function readDrafts(): Agreement[] {
 export function WorkspaceProvider({
   agents,
   dataSource,
+  isDemo,
   children,
 }: {
   agents: Agent[];
   dataSource: DataSource;
+  isDemo: boolean;
   children: ReactNode;
 }) {
   const [drafts, setDrafts] = useState<Agreement[]>([]);
@@ -81,6 +85,7 @@ export function WorkspaceProvider({
   const value = useMemo<WorkspaceState>(
     () => ({
       dataSource,
+      isDemo,
       agents: Object.fromEntries(agents.map((a) => [a.id, a])),
       agentList: agents,
       drafts,
@@ -91,7 +96,7 @@ export function WorkspaceProvider({
       searchOpen,
       setSearchOpen,
     }),
-    [agents, dataSource, drafts, addDraft, removeDraft, walletOpen, searchOpen],
+    [agents, dataSource, isDemo, drafts, addDraft, removeDraft, walletOpen, searchOpen],
   );
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

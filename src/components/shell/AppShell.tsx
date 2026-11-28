@@ -20,8 +20,10 @@ export function AppShell({
   counts,
   searchEntries,
   dataSource,
+  isDemo,
 }: {
   dataSource: DataSource;
+  isDemo: boolean;
   children: ReactNode;
   agents: Agent[];
   counts: NavCounts;
@@ -55,7 +57,7 @@ export function AppShell({
   return (
     <MotionConfig reducedMotion="user">
       <SolanaProvider>
-      <WorkspaceProvider agents={agents} dataSource={dataSource}>
+      <WorkspaceProvider agents={agents} dataSource={dataSource} isDemo={isDemo}>
         <a
           href="#main"
           className="sr-only z-[100] rounded-md bg-accent px-3 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"

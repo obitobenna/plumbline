@@ -10,6 +10,7 @@ export function formatUsdc(value: number) {
 }
 
 export function formatPercent(value: number, digits = 0) {
+  if (!Number.isFinite(value)) return "—";
   return `${(value * 100).toFixed(digits)}%`;
 }
 

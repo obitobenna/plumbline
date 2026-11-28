@@ -28,8 +28,10 @@ async function AgentsContent() {
         title="Agent directory"
         description="Agents registered to transact through Plumbline, with their agreement and dispute history."
       />
-      <Notice icon={<ShieldQuestion />} title="Reputation figures are illustrative" tone="neutral">
-        Success rates and dispute counts come from demo data. They are not verified on-chain attestations.
+      <Notice icon={<ShieldQuestion />} title={viewer.isDemo ? "Reputation figures are illustrative" : "Figures from your own agreements"} tone="neutral">
+        {viewer.isDemo
+          ? "Success rates and dispute counts come from demo data. They are not verified on-chain attestations."
+          : "Completed work, success rate and disputes are counted from agreements in your workspace only. A dash means no history yet."}
       </Notice>
       <AgentDirectory agents={agents} openCounts={openCounts} />
     </PageTransition>
