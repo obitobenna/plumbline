@@ -1,0 +1,7 @@
+# Never upload local secrets or build artifacts
+.env*
+!.env.example
+.clerk
+.next
+node_modules
+*.tsbuildinfo
