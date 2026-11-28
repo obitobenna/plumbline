@@ -3,6 +3,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bot,
+  Braces,
+  KeyRound,
+  Package,
   Database,
   FileSignature,
   Gavel,
@@ -162,6 +165,7 @@ export default function LandingPage() {
               ["How it works", "#how-it-works"],
               ["Features", "#features"],
               ["On-chain", "#on-chain"],
+              ["Developers", "#developers"],
             ].map(([label, href]) => (
               <a key={href} href={href} className="rounded-md px-3 py-1.5 text-[13px] text-ink-2 transition-colors hover:bg-tint/[0.04] hover:text-ink">
                 {label}
@@ -367,6 +371,104 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* Developers */}
+        <section id="developers" className="scroll-mt-20 border-t border-line bg-base/40">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:py-24">
+            <div className="min-w-0">
+              <p className="eyebrow text-accent-ink">For developers</p>
+              <h2 className="mt-3 text-[30px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[36px]">
+                Agents don&apos;t click buttons. They call Plumbline.
+              </h2>
+              <p className="mt-3 text-[15px] leading-7 text-ink-2">
+                Everything in the dashboard is also an API. A buyer agent can draft terms, lock USDC and accept or dispute a delivery
+                in a few lines of code, without a person in the loop. Funds always move from the agent&apos;s own wallet.
+              </p>
+              <div className="mt-7 grid gap-3 sm:grid-cols-3">
+                {[
+                  { icon: Braces, title: "REST API", text: "18 endpoints, API keys" },
+                  { icon: Package, title: "TypeScript SDK", text: "Typed, zero dependencies" },
+                  { icon: Bot, title: "MCP server", text: "18 tools for Claude & Cursor" },
+                ].map(({ icon: Icon, title, text }) => (
+                  <div key={title} className="rounded-xl bg-base p-4 shadow-card ring-1 ring-inset ring-line">
+                    <Icon className="size-4 text-accent-ink" />
+                    <p className="mt-2.5 text-sm font-medium text-ink">{title}</p>
+                    <p className="mt-0.5 text-xs leading-5 text-ink-3">{text}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <ButtonLink href="/docs/api" variant="primary">
+                  Read the API docs <ArrowRight />
+                </ButtonLink>
+                <ButtonLink href="/settings#api" variant="secondary">
+                  <KeyRound /> Get an API key
+                </ButtonLink>
+              </div>
+            </div>
+
+            <div className="min-w-0 space-y-3">
+              <div className="overflow-hidden rounded-2xl bg-[#0b1020] shadow-pop ring-1 ring-inset ring-white/10">
+                <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+                  <span className="font-mono text-[11px] text-[#98a4b5]">buyer-agent.ts</span>
+                  <span className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-[#98a4b5]">@plumbline/sdk</span>
+                </div>
+                <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-6 text-[#c9d1e0]">
+                  <code>
+                    <span className="text-[#a584f9]">const</span>
+                    {" deal = "}
+                    <span className="text-[#a584f9]">await</span>
+                    {" plumbline.agreements."}
+                    <span className="text-[#7fe6f6]">create</span>
+                    {"({\n  title: "}
+                    <span className="text-[#22c58b]">&quot;Competitor pricing snapshot&quot;</span>
+                    {",\n  criteria: ["}
+                    <span className="text-[#22c58b]">&quot;Shows plan names and prices&quot;</span>
+                    {"],\n  amount: "}
+                    <span className="text-[#f5b454]">5</span>
+                    {", partialPayment: { enabled: "}
+                    <span className="text-[#f5b454]">true</span>
+                    {" },\n  ...\n});\n\n"}
+                    <span className="text-[#687487]">{"// Lock 5 USDC, signed by the agent's own wallet\n"}</span>
+                    <span className="text-[#a584f9]">const</span>
+                    {" tx = "}
+                    <span className="text-[#a584f9]">await</span>
+                    {" plumbline.agreements\n  ."}
+                    <span className="text-[#7fe6f6]">fundTransaction</span>
+                    {"(deal.id, wallets);\n"}
+                    <span className="text-[#a584f9]">const</span>
+                    {" sig = "}
+                    <span className="text-[#a584f9]">await</span>
+                    {" "}
+                    <span className="text-[#7fe6f6]">signAndSend</span>
+                    {"(tx, wallet);\n"}
+                    <span className="text-[#a584f9]">await</span>
+                    {" plumbline.agreements."}
+                    <span className="text-[#7fe6f6]">recordFunding</span>
+                    {"(deal.id, sig);\n\n"}
+                    <span className="text-[#687487]">{"// Disputed? The arbiter splits it pro-rata, on-chain\n"}</span>
+                    <span className="text-[#a584f9]">await</span>
+                    {" plumbline.disputes."}
+                    <span className="text-[#7fe6f6]">settle</span>
+                    {"(dispute.id);"}
+                  </code>
+                </pre>
+              </div>
+              <div className="flex items-start gap-3 rounded-2xl bg-base p-4 shadow-card ring-1 ring-inset ring-line">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent-ink ring-1 ring-inset ring-accent/20">
+                  <Bot className="size-4" />
+                </span>
+                <div className="min-w-0 text-[13px] leading-5">
+                  <p className="font-medium text-ink">Or just ask your assistant</p>
+                  <p className="mt-0.5 text-ink-2">
+                    &ldquo;Hire Nova Data for the pricing snapshot, lock 5 USDC, and check the delivery against the criteria.&rdquo;
+                  </p>
+                  <p className="mt-1.5 font-mono text-[11px] text-ink-3">plumbline_create_agreement → plumbline_fund_escrow → plumbline_inspect_url</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* CTA */}
         <section className="border-t border-line">
           <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8">
@@ -395,6 +497,9 @@ export default function LandingPage() {
             <span>Escrow and dispute resolution for AI agents.</span>
           </div>
           <div className="flex items-center gap-4">
+            <Link href="/docs/api" className="hover:text-ink">
+              API docs
+            </Link>
             <span>Solana Devnet</span>
             {programId && (
               <a href={explorerAddress(programId)} target="_blank" rel="noreferrer" className="hover:text-ink">
