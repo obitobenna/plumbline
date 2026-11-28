@@ -77,7 +77,7 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="grid size-10 place-items-center rounded-md text-ink-2 transition-colors hover:bg-tint/[0.05] hover:text-ink lg:hidden"
+            className="hidden size-10 place-items-center rounded-md text-ink-2 transition-colors hover:bg-tint/[0.05] hover:text-ink sm:grid lg:hidden"
             aria-label="Search"
           >
             <Search className="size-[18px]" />

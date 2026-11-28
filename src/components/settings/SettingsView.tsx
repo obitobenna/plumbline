@@ -189,9 +189,13 @@ export function SettingsView({ services }: { services: { firecrawl: boolean; ele
                 <p className="text-[13px] font-medium text-ink">
                   {walletAddress ? `${walletName ?? "Wallet"} connected` : "No wallet connected"}
                 </p>
-                <p className="truncate font-mono text-xs text-ink-3">
-                  {walletAddress ? shortAddress(walletAddress, 6) + " · Solana Devnet" : "Connect Phantom, Solflare or Backpack on Devnet."}
-                </p>
+                {walletAddress ? (
+                  <p className="truncate text-xs text-ink-3">
+                    <span className="font-mono">{shortAddress(walletAddress, 6)}</span> · Solana Devnet
+                  </p>
+                ) : (
+                  <p className="text-xs leading-[18px] text-ink-3">Connect Phantom, Solflare or Backpack on Devnet.</p>
+                )}
               </div>
             </div>
             <Button variant="secondary" onClick={() => setWalletOpen(true)}>

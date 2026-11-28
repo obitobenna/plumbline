@@ -3,6 +3,8 @@
 import { Bell, CheckCheck, FileText, Gavel, Scale, Settings2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { useMounted } from "@/lib/hooks";
 import { loadNotificationsAction, markNotificationsReadAction } from "@/app/(app)/notifications-actions";
 import { PopoverPanel, usePopover } from "@/components/ui/Dropdown";
 import { Spinner } from "@/components/ui/States";
@@ -28,6 +30,7 @@ export function NotificationsMenu() {
   const [items, setItems] = useState<Notification[]>([]);
   const [loaded, setLoaded] = useState(false);
   const unread = items.filter((n) => n.unread).length;
+  const mounted = useMounted();
 
   const refresh = useCallback(async () => {
     try {
@@ -52,6 +55,10 @@ export function NotificationsMenu() {
 
   return (
     <div ref={rootRef} className="relative">
+      {/* Phones: dim the page behind the panel (the header stays visible). Tapping it closes the panel. */}
+      {mounted &&
+        open &&
+        createPortal(<div className="fixed inset-0 z-[39] bg-scrim backdrop-blur-[1px] sm:hidden" aria-hidden />, document.body)}
       <button
         type="button"
         onClick={() => {
@@ -66,7 +73,12 @@ export function NotificationsMenu() {
         <Bell className="size-[18px]" />
         {unread > 0 && <span className="absolute right-2 top-2 size-2 rounded-full bg-accent ring-2 ring-canvas" aria-hidden />}
       </button>
-      <PopoverPanel open={open} align="end" className="w-[min(380px,calc(100vw-24px))] p-0" role="dialog">
+      <PopoverPanel
+        open={open}
+        align="end"
+        role="dialog"
+        className="w-[380px] p-0 max-sm:fixed max-sm:inset-x-3 max-sm:top-[60px] max-sm:w-auto"
+      >
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <div>
             <p className="text-sm font-medium text-ink">Notifications</p>
@@ -88,7 +100,7 @@ export function NotificationsMenu() {
         ) : items.length === 0 ? (
           <p className="px-4 py-10 text-center text-[13px] text-ink-3">No activity from others yet.</p>
         ) : (
-          <ul className="max-h-[360px] overflow-y-auto p-1">
+          <ul className="max-h-[360px] overflow-y-auto p-1 max-sm:max-h-[calc(100dvh-190px)] max-sm:p-1.5">
             {items.map((n) => {
               const Icon = KIND_ICON[n.kind];
               return (
@@ -99,7 +111,7 @@ export function NotificationsMenu() {
                       markRead([n.id]);
                       setOpen(false);
                     }}
-                    className="flex gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-tint/[0.05]"
+                    className="flex gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-tint/[0.05] max-sm:py-3.5"
                   >
                     <span
                       className={cn(
