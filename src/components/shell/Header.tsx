@@ -83,7 +83,7 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
             <Search className="size-[18px]" />
           </button>
           <NetworkPill className="hidden sm:inline-flex" />
-          <ThemeToggle />
+          <ThemeToggle className="hidden sm:block" />
           <NotificationsMenu />
           <div className="hidden sm:block">
             <WalletButton />

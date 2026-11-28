@@ -323,12 +323,12 @@ export function DisputeWorkspace({ dispute, agreement }: { dispute: Dispute; agr
                     ))}
                   </ol>
                 </div>
-                <dl className="grid grid-cols-3 border-t border-line text-[13px]">
-                  <div className="border-r border-line px-5 py-3">
+                <dl className="grid border-t border-line text-[13px] sm:grid-cols-3">
+                  <div className="border-b border-line px-5 py-3 sm:border-b-0 sm:border-r">
                     <dt className="eyebrow">Reward</dt>
                     <dd className="mt-1"><Amount value={agreement.amount} className="font-medium text-ink" /></dd>
                   </div>
-                  <div className="border-r border-line px-5 py-3">
+                  <div className="border-b border-line px-5 py-3 sm:border-b-0 sm:border-r">
                     <dt className="eyebrow">Deadline</dt>
                     <dd className="num mt-1 text-ink">{formatDateTime(agreement.deadline)}</dd>
                   </div>

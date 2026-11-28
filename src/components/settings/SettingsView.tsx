@@ -13,7 +13,8 @@ import { Notice } from "@/components/ui/States";
 import { cn } from "@/lib/cn";
 import { getEscrowConnection } from "@/services/escrow";
 import { clerkEnabled } from "@/lib/auth-config";
-import { escrowEnabled, explorerAddress } from "@/lib/solana/config";
+import { escrowEnabled, explorerAddress, shortAddress } from "@/lib/solana/config";
+import { useWallet } from "@solana/wallet-adapter-react";
 
 const PREFS_KEY = "plumbline.demo.prefs.v1";
 
@@ -63,6 +64,9 @@ const SECTIONS = [
 
 export function SettingsView({ services }: { services: { firecrawl: boolean; elevenlabs: boolean } }) {
   const { setWalletOpen, dataSource } = useWorkspace();
+  const { publicKey, wallet } = useWallet();
+  const walletAddress = publicKey?.toBase58();
+  const walletName = wallet?.adapter.name;
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [saved, setSaved] = useState(false);
   const escrow = getEscrowConnection();
@@ -92,9 +96,9 @@ export function SettingsView({ services }: { services: { firecrawl: boolean; ele
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
-      <nav aria-label="Settings sections" className="lg:sticky lg:top-20">
-        <ul className="flex gap-1 overflow-x-auto [scrollbar-width:none] lg:flex-col">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
+      <nav aria-label="Settings sections" className="min-w-0 lg:sticky lg:top-20">
+        <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:flex-col">
           {SECTIONS.map((s) => (
             <li key={s.id}>
               <a
@@ -109,7 +113,7 @@ export function SettingsView({ services }: { services: { firecrawl: boolean; ele
         </ul>
       </nav>
 
-      <div className="space-y-5">
+      <div className="min-w-0 space-y-5">
         <Card id="account" className="scroll-mt-20">
           <CardHeader title="Account preferences" description="Stored in this browser only." icon={<UserCog />} />
           <div className="space-y-5 border-t border-line px-5 py-5">
@@ -171,17 +175,27 @@ export function SettingsView({ services }: { services: { firecrawl: boolean; ele
         <Card id="wallet" className="scroll-mt-20">
           <CardHeader title="Wallet connection" description="Funds escrow and signs settlement authorizations." icon={<Wallet />} />
           <div className="flex flex-col gap-4 border-t border-line px-5 py-5 sm:flex-row sm:items-center">
-            <div className="flex flex-1 items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-lg border border-dashed border-line-3 text-ink-3">
-                <CircleDashed className="size-4" aria-hidden />
-              </span>
-              <div>
-                <p className="text-[13px] font-medium text-ink">No wallet connected</p>
-                <p className="text-xs text-ink-3">Wallet adapter integration is not enabled in this build.</p>
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              {walletAddress ? (
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-success/10 text-success ring-1 ring-inset ring-success/25">
+                  <Wallet className="size-4" aria-hidden />
+                </span>
+              ) : (
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-dashed border-line-3 text-ink-3">
+                  <CircleDashed className="size-4" aria-hidden />
+                </span>
+              )}
+              <div className="min-w-0">
+                <p className="text-[13px] font-medium text-ink">
+                  {walletAddress ? `${walletName ?? "Wallet"} connected` : "No wallet connected"}
+                </p>
+                <p className="truncate font-mono text-xs text-ink-3">
+                  {walletAddress ? shortAddress(walletAddress, 6) + " · Solana Devnet" : "Connect Phantom, Solflare or Backpack on Devnet."}
+                </p>
               </div>
             </div>
             <Button variant="secondary" onClick={() => setWalletOpen(true)}>
-              <Wallet /> Connect wallet
+              <Wallet /> {walletAddress ? "Manage wallet" : "Connect wallet"}
             </Button>
           </div>
         </Card>
@@ -223,9 +237,9 @@ export function SettingsView({ services }: { services: { firecrawl: boolean; ele
               ].map((r) => (
                 <div key={r.k} className="flex flex-col gap-0.5 px-4 py-2.5 sm:flex-row sm:justify-between">
                   <dt className="text-ink-3">{r.k}</dt>
-                  <dd className="break-all text-ink-2">
+                  <dd className="break-words text-ink-2">
                     {"href" in r && r.href ? (
-                      <a href={r.href} target="_blank" rel="noreferrer" className="font-mono text-accent-ink hover:underline">
+                      <a href={r.href} target="_blank" rel="noreferrer" className="break-all font-mono text-accent-ink hover:underline">
                         {r.v} ↗
                       </a>
                     ) : (

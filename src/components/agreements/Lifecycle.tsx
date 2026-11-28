@@ -26,7 +26,9 @@ export function AgreementLifecycle({ status }: { status: AgreementStatus }) {
   if (status === "under_review") labels[3] = "Under review";
   const terminal = status === "settled" || status === "refunded";
 
+  const currentLabel = labels[current];
   return (
+    <>
     <ol className="grid grid-cols-5 gap-1.5" aria-label="Agreement lifecycle">
       {labels.map((label, i) => {
         const done = i < current || (terminal && i === current);
@@ -40,7 +42,7 @@ export function AgreementLifecycle({ status }: { status: AgreementStatus }) {
                 done ? "bg-success/70" : active ? (danger ? "bg-danger" : "bg-accent") : "bg-tint/[0.07]",
               )}
             />
-            <div className="mt-2 flex items-center gap-1.5">
+            <div className="mt-2 hidden items-center gap-1.5 sm:flex">
               {done && <Check className="size-3 shrink-0 text-success" aria-hidden />}
               <span
                 className={cn(
@@ -55,5 +57,9 @@ export function AgreementLifecycle({ status }: { status: AgreementStatus }) {
         );
       })}
     </ol>
+    <p className={cn("mt-2.5 text-xs font-medium sm:hidden", status === "disputed" ? "text-danger" : "text-ink")}>
+      {terminal ? `Complete · ${currentLabel}` : `Step ${current + 1} of ${labels.length} · ${currentLabel}`}
+    </p>
+    </>
   );
 }
