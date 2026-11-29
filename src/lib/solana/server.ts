@@ -3,6 +3,7 @@ import { Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import { createAssociatedTokenAccountIdempotentInstruction } from "@solana/spl-token";
 import bs58 from "bs58";
 import { ARBITER, PROGRAM_ID, SOLANA_RPC_URL, USDC_MINT, toBaseUnits } from "./config";
+import { waitForSignature } from "./confirm";
 import { fetchEscrow, settleInstruction, tokenAccountOf, type OnchainEscrow } from "./escrow";
 
 /**
@@ -46,9 +47,11 @@ export async function verifyEscrow(
 
 /** Waits for a browser-submitted transaction to confirm before verifying. */
 export async function confirmSignature(signature: string): Promise<void> {
-  const latest = await connection.getLatestBlockhash("confirmed");
-  const res = await connection.confirmTransaction({ signature, ...latest }, "confirmed");
-  if (res.value.err) throw new EscrowVerificationError("The transaction failed on-chain.");
+  try {
+    await waitForSignature(connection, signature, 30_000);
+  } catch (err) {
+    throw new EscrowVerificationError(err instanceof Error ? err.message : "The transaction could not be confirmed.");
+  }
 }
 
 /**
@@ -71,9 +74,8 @@ export async function executeSettlement(escrow: OnchainEscrow, workerBps: number
   tx.feePayer = arbiter.publicKey;
   tx.recentBlockhash = latest.blockhash;
   tx.sign(arbiter);
-  const signature = await connection.sendRawTransaction(tx.serialize(), { skipPreflight: false });
-  const res = await connection.confirmTransaction({ signature, ...latest }, "confirmed");
-  if (res.value.err) throw new Error(`Settlement transaction failed: ${JSON.stringify(res.value.err)}`);
+  const signature = await connection.sendRawTransaction(tx.serialize(), { skipPreflight: false, maxRetries: 5 });
+  await waitForSignature(connection, signature, 45_000);
   return signature;
 }
 

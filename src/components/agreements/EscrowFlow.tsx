@@ -5,7 +5,7 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import { Check, CircleAlert, ExternalLink, FileSearch, Landmark, Link2, PackageCheck, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { recordFundingAction, recordReleaseAction, submitDeliveryAction } from "@/app/(app)/agreements/escrow-actions";
 import { useWorkspace } from "@/components/shell/WorkspaceProvider";
 import { useBalances } from "@/components/solana/useBalances";
@@ -20,6 +20,7 @@ import { RelativeTime } from "@/components/ui/Time";
 import { cn } from "@/lib/cn";
 import { formatUsdc } from "@/lib/format";
 import { ARBITER, PROGRAM_ID, USDC_MINT, explorerAddress, explorerTx, shortAddress, toBaseUnits } from "@/lib/solana/config";
+import { waitForSignature } from "@/lib/solana/confirm";
 import { findEscrowAddress, fundInstruction, releaseInstruction, tokenAccountOf } from "@/lib/solana/escrow";
 import type { Agreement, Delivery, EscrowRef } from "@/types/domain";
 
@@ -33,18 +34,45 @@ function friendlyWalletError(e: unknown): string {
   return `The transaction failed: ${msg.slice(0, 180)}`;
 }
 
-function useSendTx() {
+/**
+ * Sends a transaction with the connected wallet as fast as possible:
+ * - a recent blockhash is prefetched (and kept fresh) while the dialog is open,
+ *   so clicking the button opens the wallet immediately with no network wait;
+ * - confirmation polls the signature status instead of a slow websocket.
+ */
+function useSendTx(active = true) {
   const { connection } = useConnection();
-  const { sendTransaction } = useWallet();
+  const { sendTransaction, publicKey } = useWallet();
+  const cached = useRef<{ blockhash: string; at: number } | null>(null);
+
+  useEffect(() => {
+    if (!active) return;
+    let live = true;
+    const load = () =>
+      connection
+        .getLatestBlockhash("confirmed")
+        .then((b) => {
+          if (live) cached.current = { blockhash: b.blockhash, at: Date.now() };
+        })
+        .catch(() => undefined);
+    void load();
+    const t = setInterval(load, 20_000);
+    return () => {
+      live = false;
+      clearInterval(t);
+    };
+  }, [connection, active]);
+
   return useCallback(
     async (tx: Transaction) => {
-      const latest = await connection.getLatestBlockhash("confirmed");
-      const signature = await sendTransaction(tx, connection, { preflightCommitment: "confirmed" });
-      const res = await connection.confirmTransaction({ signature, ...latest }, "confirmed");
-      if (res.value.err) throw new Error("Transaction failed on-chain");
+      if (publicKey) tx.feePayer = publicKey;
+      const fresh = cached.current && Date.now() - cached.current.at < 45_000 ? cached.current.blockhash : null;
+      tx.recentBlockhash = fresh ?? (await connection.getLatestBlockhash("confirmed")).blockhash;
+      const signature = await sendTransaction(tx, connection, { preflightCommitment: "confirmed", maxRetries: 5 });
+      await waitForSignature(connection, signature);
       return signature;
     },
-    [connection, sendTransaction],
+    [connection, sendTransaction, publicKey],
   );
 }
 
@@ -55,7 +83,7 @@ export function FundEscrowDialog({ open, onClose, agreement }: { open: boolean; 
   const { setWalletOpen } = useWorkspace();
   const { publicKey, connected } = useWallet();
   const { usdc, refresh } = useBalances();
-  const sendTx = useSendTx();
+  const sendTx = useSendTx(open);
   const [worker, setWorker] = useState("");
   const [step, setStep] = useState<"idle" | "signing" | "verifying">("idle");
   const [error, setError] = useState<string | null>(null);
